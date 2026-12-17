@@ -153,7 +153,7 @@ def _judge_answer(
 def _check_attribution(out: Outcome, evidence: list, trace: list[dict]) -> set[str]:
     """记录工具失败数及「查了知识/联网却未引用对应来源」的归因提示。
 
-    按 ADR-005 教训，归因缺漏不作为硬失败驳回主判定，而是单独记入 strict_passed 作为质量信号。
+    归因缺漏单独记入 strict_passed。场景明确要求的引用仍由主判定检查。
     """
     succeeded: set[str] = set()
     errors = 0

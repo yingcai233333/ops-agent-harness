@@ -1,4 +1,4 @@
-"""监控同事提供平铺视图，Agent 只消费已入库事件。"""
+"""上游监控系统提供平铺视图，Agent 只消费已入库事件。"""
 
 from datetime import datetime
 

@@ -1,0 +1,18 @@
+{
+  "hbase-writes": {
+    "label": "HBase 写入受阻怎么查",
+    "q": "RegionTooBusyException 和 MemStore 有什么关系？请按手册解释排查思路。"
+  },
+  "hdfs-write": {
+    "label": "写块峰值和 ACK 怎么看",
+    "q": "为什么要对比 HDFS 写块峰值和同一时刻的 ACK？"
+  },
+  "impala-spill": {
+    "label": "Impala 为什么会溢写",
+    "q": "Impala 查询出现 Spill，为什么要对比执行计划与 Profile？"
+  },
+  "yarn-pending": {
+    "label": "YARN 和 Impala 排队的区别",
+    "q": "YARN 容器待分配与 Impala 准入排队有什么区别？"
+  }
+}

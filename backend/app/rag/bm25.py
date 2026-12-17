@@ -17,9 +17,6 @@ from rank_bm25 import BM25Okapi
 
 from app.rag.types import Chunk, Hit
 
-# 支持自定义词典（把组件名、错误码加进去，避免被切碎）
-_DICT_LOADED = False
-
 
 def tokenize(text: str) -> list[str]:
     """中文用搜索模式分词，英文和数字保持原样。"""
@@ -34,9 +31,7 @@ def tokenize(text: str) -> list[str]:
 class BM25Index:
     """内存中的 BM25 索引。
 
-    43 篇文档、1000 多个切片，全部在内存里也就几十 MB，
-    每次进程启动重建一次比维护持久化索引简单得多。
-    文档量上到几千篇再考虑落盘。
+    小型本地手册按需分词并复用索引。需要按快照发布时使用独立的检索路径。
     """
 
     def __init__(self, chunks: list[Chunk]) -> None:

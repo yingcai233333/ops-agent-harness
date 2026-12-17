@@ -1,6 +1,6 @@
 # 从离线示例到交互式诊断
 
-所有 Python 命令在 `backend/` 下执行。锁文件面向 Windows x64 和 Linux x86-64。首次安装需要下载依赖。准备好 uv 后先看[首页示例](../README.md)，它会创建独立内存库，运行完成即可释放。
+所有 Python 命令在 `backend/` 下执行。首次安装需要下载依赖。准备好 uv 后先看[首页示例与支持的平台](../README.md#在本机复现)，它会创建独立内存库，运行完成即可释放。macOS 请使用原生 Apple Silicon 终端，`uname -m` 应输出 `arm64`。Intel Mac 和 Rosetta 下的 x86-64 Python 未纳入此锁文件。
 
 ## 1. 用新数据试一次固定查询
 

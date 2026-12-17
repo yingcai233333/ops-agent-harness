@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import knowledgeExamples from './knowledgeExamples.json'
 import AlertCard from './components/AlertCard.vue'
 import ArchivePanel from './components/ArchivePanel.vue'
 import TurnCard from './components/TurnCard.vue'
@@ -71,21 +72,7 @@ const samples = [
     label: 'YARN 队列等待',
     q: 'demo-archive 最近60分钟哪个 YARN 队列等待内存最多？核对同一采样点的可用内存和待分配容器数，回查同窗 ResourceManager 日志，区分 Impala 准入排队。',
   },
-  {
-    tag: '知识',
-    label: 'RegionTooBusy 怎么处理',
-    q: 'RegionTooBusy 报错官方推荐怎么处理？只答知识库里的处置步骤',
-  },
-  {
-    tag: '知识',
-    label: 'HBase 预分区怎么设计',
-    q: 'HBase 建表时预分区和 rowkey 应该怎么设计才不会有写入热点？',
-  },
-  {
-    tag: '知识',
-    label: 'Impala 内存超限怎么办',
-    q: 'Impala 查询报 memory limit exceeded 并发生 spill，运维上该怎么处理？',
-  },
+  ...Object.values(knowledgeExamples).map((sample) => ({ tag: '知识', ...sample })),
 ]
 
 function scrollToBottom() {

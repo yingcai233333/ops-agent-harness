@@ -19,7 +19,7 @@
 
 ### 在本机复现
 
-在 Windows x64 或 Linux x86-64 安装 Git 和 uv 后执行。这个示例使用内存 SQLite，只运行本地工具和校验逻辑，无需模型密钥、集群或向量数据库。
+在 Windows x64、Linux x86-64 或 macOS（Apple Silicon，原生 arm64）上安装 Git 和 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后执行。这个示例使用内存 SQLite，只运行本地工具和校验逻辑，无需模型密钥、集群或向量数据库。
 
 ```bash
 git clone https://github.com/yingcai233333/ops-agent-harness.git

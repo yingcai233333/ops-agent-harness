@@ -146,7 +146,7 @@ class MilvusStore(VectorStore):
             )
         # 注意：这里**不能**每次 flush。
         # Milvus 的 flush 会把内存数据固化成一个新 segment，
-        # 每 32 条 flush 一次会造出几十个碎片段，越写越慢（实测卡在 672 条不动）。
+        # 每批都 flush 容易产生过多小片段，拖慢后续写入。
         # 正确做法是全部插完再 flush 一次，见 flush()。
         self.client.insert(collection_name=self.name, data=rows)
 
@@ -176,11 +176,9 @@ class MilvusStore(VectorStore):
         return hits
 
     def count(self) -> int:
-        try:
-            stats = self.client.get_collection_stats(self.name)
-            return int(stats.get("row_count", 0))
-        except Exception:  # noqa: BLE001
-            return 0
+        # 无法读取条数时由调用方处理，建索引时尤其不能把读取失败当成空集合。
+        stats = self.client.get_collection_stats(self.name)
+        return int(stats["row_count"])
 
     def reset(self) -> None:
         if self.client.has_collection(self.name):

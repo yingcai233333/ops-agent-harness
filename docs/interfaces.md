@@ -44,4 +44,5 @@
 - [监控数据源](../backend/app/store/monitoring.py)按上下文选择应用库或 StarRocks。接入前需对照对象名、时间精度、时区和指标单位。默认样例不会访问任何真实集群。
 - [告警样例](../backend/scripts/gen_alert_fixture.py)在新目录生成应用库和告警源。启用工作进程前检查告警范围、模型网关和通知配置。实际处置由人完成。审核过的案例按[知识库发布流程](retrieval.md)生效。
 - [健康检查](../backend/app/api/health.py)区分 `GET /api/v1/health` 和 `GET /api/v1/ready`。健康接口只显示配置状态，不能证明远端服务可用。可选 OpenTelemetry 追踪见[追踪实现](../backend/app/obs/tracing.py)。
-- [Nginx 配置](../deploy/nginx/ops-agent.conf)仅说明流式转发的缓冲设置。对外部署还需配置传输加密、访问控制、请求限流与审计。默认联网工具关闭。不要将模型密钥、真实日志、告警回调地址或运行数据库提交到 Git。
+- [Nginx 配置](../deploy/nginx/ops-agent.conf)对 SSE 关闭缓冲，单独把[两次读取之间的空闲超时](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout)设为 180 秒。普通路由仍为 30 秒。应用默认每 10 秒发一次空闲心跳，`OPS_SSE_HEARTBEAT_SECONDS` 最长可设为 60 秒。整轮时限由 `OPS_DIAGNOSIS_TIMEOUT` 独立控制，默认 120 秒。
+- 对外部署还需配置传输加密、访问控制、请求限流与审计。默认联网工具关闭。不要将模型密钥、真实日志、告警回调地址或运行数据库提交到 Git。

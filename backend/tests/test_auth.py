@@ -57,11 +57,11 @@ def main() -> int:
     ck("拿到集群清单", a.clusters == all_clusters(), a.clusters)
 
     print("apikey 模式")
-    set_mode("apikey", {"k-abc": {"user": "zhang", "clusters": ["demo-hot"]}})
+    set_mode("apikey", {"k-abc": {"user": "alice", "clusters": ["demo-hot"]}})
     expect_error(lambda: resolve(""), "没带 key 被拒")
     expect_error(lambda: resolve("k-wrong"), "错误 key 被拒")
     a = resolve("k-abc")
-    ck("正确 key 通过", a.user_id == "zhang", a.user_id)
+    ck("正确 key 通过", a.user_id == "alice", a.user_id)
     ck("只拿到被授权的集群", a.clusters == ["demo-hot"], a.clusters)
     ck(
         "不会拿到全部集群",

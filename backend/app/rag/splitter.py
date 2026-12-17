@@ -19,9 +19,9 @@ from app.rag.types import Chunk
 
 TARGET_CHARS = 700  # 单个切片目标长度
 OVERLAP_CHARS = 120  # 相邻切片重叠，避免边界处的信息被切断
-MIN_CHARS = 80
+MIN_CHARS = 80  # v1 过滤短片段。v2 保留内容完整的短段落。
 # 单片硬上限。超过就按窗口硬切，防止出现三万字的巨块。
-MAX_CHUNK_CHARS = 1600  # 太短的碎片直接丢掉（标题行、单行备注）
+MAX_CHUNK_CHARS = 1600
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
 # 标题长度上限。真实标题不会超过一行短句；
@@ -92,7 +92,7 @@ def _hard_split(text: str, size: int, overlap: int) -> list[str]:
     为什么需要：正常切片靠「行」累积，遇到一行三万字的文档
     （HTML 转 markdown 后经常这样，整页压成一行）就没有切分点了，
     会落成一个三万字巨块。这种块在向量化时会把整批 padding 到上万 token，
-    直接把 GPU 拖死——实测就是这里让建索引卡在 672 条不动。
+    拖慢整批编码。
     """
     pieces = []
     start = 0
@@ -192,9 +192,9 @@ def split_markdown(text: str, doc_id: str, *, version: int = 1) -> list[Chunk]:
     return chunks
 
 
-def split_all(docs_dir: Path) -> list[Chunk]:
+def split_all(docs_dir: Path, *, version: int = 1) -> list[Chunk]:
     """把一个目录下的所有 .md 切完。"""
     out: list[Chunk] = []
     for f in sorted(docs_dir.glob("*.md")):
-        out.extend(split_markdown(f.read_text(encoding="utf-8"), f.stem))
+        out.extend(split_markdown(f.read_text(encoding="utf-8"), f.stem, version=version))
     return out

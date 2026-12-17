@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """RAG 的数据结构。
 
-chunk_id 的格式刻意设计成可回溯的：doc_id:seq。
+chunk_id 用 doc_id:seq 标识位置，v2 再追加内容摘要。
 这样它既能当向量库主键，又能直接嵌进 evidence_id（kb:doc_id:seq），
 护栏校验引用时不需要再查库。
 """
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 class Chunk:
     """一个切片。"""
 
-    chunk_id: str  # doc_id:seq
+    chunk_id: str  # doc_id:seq 或 doc_id:seq:digest
     doc_id: str  # 文件名去扩展名
     seq: int  # 文档内顺序
     heading_path: str  # 例如 HBase/常见问题/RegionTooBusy
@@ -61,10 +61,7 @@ class Hit:
     def to_public(self) -> dict:
         """给工具层和前端看的形状。
 
-        注意 evidence_id 这个字段：模型是从这里抄引用字符串的。
-        以前只给 chunk_id（zh-web-1:1），模型就照着抄，可护栏认的是
-        kb:zh-web-1:1 —— 差了前缀，一整轮结论被驳回三次直接失败。
-        把可直接复制粘贴的完整 id 摆出来，比在提示词里反复强调有效。
+        直接提供完整的 kb: 引用，模型无需猜测前缀或拼接切片编号。
         """
         value = {
             "evidence_id": "kb:" + self.chunk_id,

@@ -4,13 +4,22 @@
 
 ## 本地样例
 
-默认从 [examples/kb](../examples/kb) 读取四篇原创 Markdown。切分器保留标题路径，BM25 使用文本分词构建内存索引。向量检索可另选 Chroma 或 Milvus。[样例测试](../backend/tests/test_sample_kb.py)只走本地分词与稀疏检索，不需要下载嵌入模型。
+默认从 [examples/kb](../examples/kb) 读取四篇原创 Markdown。内置手册使用 v2 切分，短于 80 字的段落也保留，四篇手册的八个小节都可以检索。BM25 按分词结果建立内存索引。[样例测试](../backend/tests/test_sample_kb.py)检查网页问题的首条结果是否包含答案，以及评测能否识别引错手册的情况，无需下载嵌入模型。
 
 ```bash
 uv run --no-sync python -m unittest tests.test_sample_kb
 ```
 
-`scripts.build_index` 用于本地离线索引。它的 `--reset` 会清空所选集合，只能用于明确隔离的测试环境。需要稳定切换的知识库走下面的发布路径。
+如果只用 BM25，运行上述测试即可。需要在本地混合检索时，可选 Chroma 或 Milvus。内置手册的切片编号新增内容摘要，向量单独存入 `kb_examples_v2`。升级后若新集合为空，查询先用 BM25，旧集合保持原样。使用 `OPS_RAG_DOCS_DIR` 指向其他目录时，仍沿用原来的 v1 编号和 `kb_chunks` 集合。
+
+在 `backend/` 下确认文档目录、向量库和模型配置后，按需建立样例向量索引。首次使用可能下载嵌入模型。
+
+```bash
+uv sync --locked --python 3.14 --extra retrieval
+uv run --no-sync python -m scripts.build_index
+```
+
+已有数据时脚本默认跳过建索引。`--reset` 会清空所选集合，只能用于明确隔离的测试环境。需要稳定切换的知识库走下面的发布路径。
 
 ## 按范围发布
 

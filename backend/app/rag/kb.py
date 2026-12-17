@@ -6,8 +6,7 @@
 1. **两路召回都要**：BM25 保精确字符串（错误码、配置项、组件名），
    向量保语义（"写入变慢" vs "RPC 队列积压"）。融合用 RRF。
 
-2. **懒加载**：模型 2.2GB，BM25 要分词 950 个切片，都不该在 import 时做。
-   第一次真正查询时才建，之后复用。
+2. **懒加载**：首次查询时再切分手册、构建 BM25 索引。只在需要向量检索时加载模型。
 
 3. **可替换**：向量库通过配置切换，本地 Chroma、生产 Milvus。
 """
@@ -31,7 +30,12 @@ class KnowledgeBase:
     def __init__(self) -> None:
         s = get_settings()
         root = Path(__file__).resolve().parents[3]  # 仓库根目录
-        self.docs_dir = Path(s.rag_docs_dir) if s.rag_docs_dir else root / "examples" / "kb"
+        examples = root / "examples" / "kb"
+        self.docs_dir = Path(s.rag_docs_dir) if s.rag_docs_dir else examples
+        # 短小的示例也要可查。新编号用独立集合，避免旧向量指向不同的正文。
+        bundled = self.docs_dir.resolve() == examples.resolve()
+        self.split_version = 2 if bundled else 1
+        self.collection = "kb_examples_v2" if bundled else "kb_chunks"
         self.chroma_path = s.rag_chroma_path or str(root / "data" / "chroma")
         self.backend = s.rag_vector_store
         self.model_name = s.rag_embedding_model
@@ -52,7 +56,7 @@ class KnowledgeBase:
         if self._chunks is None:
             with self._lock:
                 if self._chunks is None:
-                    self._chunks = split_all(self.docs_dir)
+                    self._chunks = split_all(self.docs_dir, version=self.split_version)
         return self._chunks
 
     @property
@@ -79,17 +83,24 @@ class KnowledgeBase:
                 if self._store is None:
                     if self.backend == "milvus":
                         s = get_settings()
-                        self._store = MilvusStore(s.milvus_uri or "http://127.0.0.1:19530")
+                        self._store = MilvusStore(
+                            s.milvus_uri or "http://127.0.0.1:19530", collection=self.collection
+                        )
                     else:
-                        self._store = ChromaStore(self.chroma_path)
+                        self._store = ChromaStore(self.chroma_path, collection=self.collection)
         return self._store
 
     # ---- 建索引 ----
-    def build(self, batch: int = 32, progress: bool = True) -> dict:
-        """离线重建本地演示索引，会清空目标集合。版本化发布见 release_kb。"""
+    def build(self, batch: int = 32, progress: bool = True, *, reset: bool = False) -> dict:
+        """默认只向空集合建索引。仅在隔离环境显式要求重建时才清空集合。"""
         chunks = self.chunks
+        if not chunks or batch < 1:
+            raise ValueError("建索引需要非空文档切片和正数批次大小")
         store = self.store
-        store.reset()
+        if reset:
+            store.reset()
+        elif store.count() != 0:
+            raise ValueError("目标集合已有数据，停止写入")
         for i in range(0, len(chunks), batch):
             part = chunks[i : i + batch]
             vecs = self.embedder.encode([c.embed_text for c in part])
@@ -110,6 +121,9 @@ class KnowledgeBase:
         if not self._dense_slot.acquire(blocking=False):
             return []
         try:
+            # 没有示例向量时直接用 BM25，避免为一次空查询下载嵌入模型。
+            if self.split_version == 2 and not self.store.count():
+                return []
             vector = self.embedder.encode_one(query)
             return self.store.search(vector, self.recall)
         except Exception as exc:  # 向量检索失败时仍可使用已经拿到的 BM25 候选。
