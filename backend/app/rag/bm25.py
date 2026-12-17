@@ -12,7 +12,6 @@ BM25 按词命中，正好补这个盲区。
 
 from __future__ import annotations
 
-import jieba
 from rank_bm25 import BM25Okapi
 
 from app.rag.types import Chunk, Hit
@@ -20,6 +19,9 @@ from app.rag.types import Chunk, Hit
 
 def tokenize(text: str) -> list[str]:
     """中文用搜索模式分词，英文和数字保持原样。"""
+    # 只有检索手册才需要分词，纯指标诊断和证据演示无需加载词典。
+    import jieba
+
     out = []
     for tok in jieba.cut_for_search(text.lower()):
         tok = tok.strip()
