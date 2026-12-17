@@ -10,6 +10,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
+from openai import AsyncOpenAI
+from sqlalchemy import create_engine
+
 from app.agent import context_budget, loop
 from app.agent.context_budget import fit_request, tool_content
 from app.core.config import Settings
@@ -17,9 +20,7 @@ from app.rag.types import Hit
 from app.store import session
 from app.store.models import LogEntry
 from app.tools import ToolContext, kb_tool, registry
-from openai import AsyncOpenAI
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine
 
 CLUSTER = "demo-hot"
 ROLE = "hbase-REGIONSERVER-12"

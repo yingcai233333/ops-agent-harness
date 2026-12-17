@@ -16,9 +16,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from pydantic import BaseModel, Field
+
 from app.tools import registry
 from app.tools.base import Tool, ToolContext, ToolResult
-from pydantic import BaseModel, Field
 
 OK = 0
 BAD = 0

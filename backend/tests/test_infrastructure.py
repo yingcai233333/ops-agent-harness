@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import MagicMock, patch
 
+from sqlalchemy import create_engine, delete, event, select
+
 from app.agent import cdp, claims, guard, loop, metric_evidence, router
 from app.agent.cdp_compaction import compact_tool_message
 from app.agent.scope import DiagnosisScope
@@ -26,7 +28,6 @@ from app.tools.execution import Attempt, RepeatGuard
 from app.tools.kb_tool import KbSearchParams
 from scripts.gen_mock_data import generate
 from scripts.replay_harness import FixedGateway
-from sqlalchemy import create_engine, delete, event, select
 
 MAIN, COLD = "demo-hot", "demo-archive"
 DN, QUEUE = "hdfs_datanode_io", "yarn_queue_pressure"

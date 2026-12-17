@@ -5,14 +5,15 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from sqlalchemy import Column, MetaData, Table, create_engine
+from sqlalchemy.engine import URL
+
 from app.alerts.policy import RECOVERY_METRIC, RULE
 from app.alerts.source import FEED
 from app.core.config import get_settings
 from app.store.models import MetricPoint
 from app.store.session import reset_engine, session_scope
 from scripts.gen_mock_data import generate
-from sqlalchemy import Column, MetaData, Table, create_engine
-from sqlalchemy.engine import URL
 
 CLUSTER = "demo-hot"
 SERVICE = "HBASE-1"

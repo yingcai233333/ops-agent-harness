@@ -7,12 +7,13 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
+from sqlalchemy import create_engine
+
 from app.store import session
 from app.store.models import LogEntry, MetricPoint
 from app.tools import ToolContext, registry
 from app.tools.time_window import storage_time
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine
 
 CLUSTER = "demo-hot"
 ROLE = "metric-window-fixture"

@@ -13,11 +13,11 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter_ns
 
+from sqlalchemy import insert
+
 from app.store.models import LogEntry
 from app.store.session import get_engine, session_scope
 from app.tools import ToolContext, registry
-from sqlalchemy import insert
-
 from scripts.gen_mock_data import generate
 
 CLUSTER = "demo-hot"

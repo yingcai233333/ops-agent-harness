@@ -12,7 +12,6 @@ from app.rag.embedder import Embedder
 from app.rag.native_milvus import NativeMilvus
 from app.rag.release import Release, milvus_client
 from app.rag.splitter import split_markdown
-
 from scripts.release_kb import evaluate
 
 CLUSTER = "cdp-demo"

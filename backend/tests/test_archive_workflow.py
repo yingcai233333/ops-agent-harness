@@ -7,13 +7,14 @@ from io import BytesIO
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from sqlalchemy import select
+
 from app.api import alerts
 from app.core.auth import AuthContext
 from app.knowledge.draft import decode_file
 from app.rag.archive_metadata import ArchiveMetadata, excluded_versions, rank_by_recency
 from app.rag.types import Hit
 from app.store.starrocks import ReadConnection
-from sqlalchemy import select
 from tests.test_alert_workflow import WorkflowFixture
 
 

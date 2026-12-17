@@ -6,6 +6,8 @@ from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 
+from sqlalchemy import create_engine
+
 from app.agent import guard, loop, metric_evidence
 from app.core.config import Settings
 from app.eval.runner import Outcome, judge
@@ -15,7 +17,6 @@ from app.store.models import MetricPoint
 from app.tools import ToolContext, registry
 from scripts.gen_mock_data import generate
 from scripts.replay_harness import CLUSTER, FixedGateway
-from sqlalchemy import create_engine
 
 ROLE = "hbase-REGIONSERVER-12"
 METRIC = "memstore_size_mb"

@@ -10,6 +10,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from sqlalchemy import create_engine, event
+
 from app.agent import loop
 from app.agent.scope import DiagnosisScope
 from app.core.config import Settings
@@ -17,7 +19,6 @@ from app.eval.replay import WindowEvent, WindowReplay, compare
 from app.store import session
 from app.tools import ToolContext
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine, event
 
 CLUSTER = "demo-hot"
 

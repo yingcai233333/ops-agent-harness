@@ -8,6 +8,9 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import httpx
+from openai import AsyncOpenAI
+from sqlalchemy import create_engine
+
 from app.agent import guard, loop, metric_evidence
 from app.agent.context_budget import fit_request, tool_content
 from app.core.config import Settings
@@ -15,9 +18,7 @@ from app.eval.runner import Outcome, judge
 from app.eval.scenarios import SCENARIOS
 from app.store import chat_store, session
 from app.tools import ToolContext
-from openai import AsyncOpenAI
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine
 from tests.test_context_budget import CLUSTER, ROLE, call, reading, reply
 
 PEER = "hbase-REGIONSERVER-11"

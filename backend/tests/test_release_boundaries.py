@@ -14,6 +14,10 @@ from threading import Event
 from unittest.mock import patch
 
 import httpx
+from fastapi.testclient import TestClient
+from openai import AsyncOpenAI
+from sqlalchemy import func, select
+
 from app.agent import loop
 from app.agent.context_budget import fit_request
 from app.agent.scope import DiagnosisScope
@@ -26,11 +30,7 @@ from app.store.models import CollectionState, MetricPoint
 from app.store.session import get_engine, reset_engine, session_scope
 from app.tools import registry
 from app.tools.base import ToolContext, ToolResult
-from fastapi.testclient import TestClient
-from openai import AsyncOpenAI
 from scripts.gen_mock_data import generate
-from sqlalchemy import func, select
-
 from tests.test_chat_api import CLUSTER, completion, frames
 
 

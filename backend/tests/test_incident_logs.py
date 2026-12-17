@@ -8,11 +8,12 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
+from sqlalchemy import create_engine
+
 from app.store import session
 from app.store.models import LogEntry
 from app.tools import ToolContext, registry
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine
 
 CLUSTER = "demo-hot"
 SERVICE = "incident-fixture"

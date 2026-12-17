@@ -7,13 +7,14 @@ import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from pydantic import BaseModel, ConfigDict
+
 from app.agent import loop
 from app.agent.context_budget import tool_content
 from app.agent.turn import TurnPlan
 from app.core.config import Settings
 from app.tools.base import Tool, ToolContext, ToolResult
 from app.tools.execution import Attempt
-from pydantic import BaseModel, ConfigDict
 
 BUILD = "build-42"
 STATUS = "build_status"

@@ -8,6 +8,9 @@ from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 
+from pydantic import ValidationError
+from sqlalchemy import create_engine, event, update
+
 from app.agent import guard, loop
 from app.agent.metric_evidence import observations_for
 from app.agent.scope import DiagnosisScope
@@ -20,10 +23,8 @@ from app.store import session
 from app.store.models import MetricPoint
 from app.tools import ToolContext, registry
 from app.tools.execution import Attempt, RepeatGuard
-from pydantic import ValidationError
 from scripts.gen_mock_data import generate
 from scripts.replay_harness import CLUSTER, FixedGateway, record
-from sqlalchemy import create_engine, event, update
 
 ROLE = "hbase-REGIONSERVER-12"
 METRIC = "memstore_size_mb"

@@ -6,13 +6,14 @@ import json
 import logging
 from pathlib import Path
 
+from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
+
 from app.agent import loop
 from app.alerts import notify, policy, worker
 from app.core.auth import resolve
 from app.core.config import get_settings
 from app.store.session import run_db
-from sqlalchemy import create_engine
-from sqlalchemy.engine import URL
 
 
 async def work(once: bool) -> None:

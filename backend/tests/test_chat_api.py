@@ -9,16 +9,17 @@ import unittest
 from unittest.mock import patch
 
 import httpx
+from openai import AsyncOpenAI
+from sqlalchemy import text
+from starlette.requests import Request
+
 from app.agent import loop
 from app.api import chat
 from app.core.config import get_settings
 from app.main import app
 from app.store import chat_store
 from app.store.session import get_engine, reset_engine
-from openai import AsyncOpenAI
 from scripts.gen_mock_data import generate
-from sqlalchemy import text
-from starlette.requests import Request
 
 CLUSTER = "demo-hot"
 FIND = "查看 demo-hot 集群健康"

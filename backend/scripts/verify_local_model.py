@@ -9,12 +9,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
+from openai import AsyncOpenAI
+
 from app.agent import loop
 from app.agent.context_budget import tokenizer_counter
 from app.agent.scope import DiagnosisScope
 from app.core.config import get_settings
 from app.tools.base import ToolContext
-from openai import AsyncOpenAI
 from scripts.bench_tool_batch import CLUSTER, prepare_fixture
 
 

@@ -6,11 +6,12 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
+from sqlalchemy import create_engine, select
+from sqlalchemy.exc import IntegrityError
+
 from app.store import chat_store, session
 from app.store.models import Conversation, Message
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine, select
-from sqlalchemy.exc import IntegrityError
 
 USER = "transaction-fixture"
 QUESTION = "fixture rollback question"

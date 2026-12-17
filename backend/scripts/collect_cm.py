@@ -7,10 +7,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from pydantic import TypeAdapter
+
 from app.clients.cm import CMClient
 from app.clients.collector import MetricMapping, collect
 from app.core.config import get_settings
-from pydantic import TypeAdapter
 
 
 def main():

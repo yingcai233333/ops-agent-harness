@@ -11,6 +11,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
+from fastapi import FastAPI
+from openai import AsyncOpenAI
+from sqlalchemy import create_engine
+
 from app.agent import loop
 from app.api import health
 from app.core.config import Settings
@@ -18,11 +22,8 @@ from app.obs import tracing
 from app.store import session
 from app.store.models import MetricPoint
 from app.tools import ToolContext, registry
-from fastapi import FastAPI
-from openai import AsyncOpenAI
 from scripts.bench_tool_batch import tool_args
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine
 from tests.test_context_budget import CLUSTER, ROLE, call, reading, reply
 
 

@@ -9,6 +9,11 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import httpx
+from fastapi import FastAPI
+from openai import AsyncOpenAI
+from sqlalchemy import create_engine, delete, func, select
+from sqlalchemy.engine import URL
+
 from app.agent import loop
 from app.alerts import notify, policy, source, store, worker
 from app.api import alerts, chat, conversations, knowledge
@@ -17,12 +22,8 @@ from app.core.config import Settings
 from app.knowledge import draft, service
 from app.store import chat_store, session
 from app.store.models import AlertJob, Conversation, LogEntry
-from fastapi import FastAPI
-from openai import AsyncOpenAI
 from scripts.gen_alert_fixture import CLUSTER, seed_recovery, write_feed
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine, delete, func, select
-from sqlalchemy.engine import URL
 from tests.test_context_budget import call, reading, reply
 
 

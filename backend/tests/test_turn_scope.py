@@ -6,6 +6,8 @@ from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
 
+from sqlalchemy import create_engine
+
 from app.agent import loop, router
 from app.agent.scope import DiagnosisScope
 from app.api.chat import ChatRequest, _legacy_payload, _request_payload
@@ -15,7 +17,6 @@ from app.store.chat_store import turn_metadata
 from app.tools import ToolContext
 from scripts.gen_mock_data import generate
 from scripts.replay_harness import CLUSTER, FixedGateway
-from sqlalchemy import create_engine
 
 RANK = "cm_metric_rank"
 HEALTH = "cm_cluster_health"

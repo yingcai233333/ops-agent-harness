@@ -21,6 +21,7 @@ from uuid import uuid4
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np  # noqa: E402
+
 from app.rag.store import MilvusStore  # noqa: E402
 from app.rag.types import Chunk  # noqa: E402
 

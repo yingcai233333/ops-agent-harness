@@ -11,15 +11,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
+from openai import AsyncOpenAI
+from sqlalchemy import create_engine
+
 from app.agent import loop
 from app.core.config import Settings
 from app.rag.types import Hit
 from app.store import session
 from app.store.models import LogEntry
 from app.tools import ToolContext, registry, web_tools
-from openai import AsyncOpenAI
 from scripts.gen_mock_data import generate
-from sqlalchemy import create_engine
 
 
 def _call(identifier: str, name: str, args: dict) -> dict:

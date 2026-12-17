@@ -1,4 +1,5 @@
 from alembic import context
+
 from app.store.models import Base
 from app.store.session import get_engine
 

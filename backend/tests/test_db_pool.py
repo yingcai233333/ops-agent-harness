@@ -5,11 +5,12 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
+from sqlalchemy import create_engine, text
+from sqlalchemy.pool import QueuePool
+
 from app.core.config import Settings
 from app.store import session
 from app.tools import ToolContext, registry
-from sqlalchemy import create_engine, text
-from sqlalchemy.pool import QueuePool
 
 
 class DatabasePoolTests(unittest.IsolatedAsyncioTestCase):

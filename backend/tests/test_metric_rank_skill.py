@@ -8,13 +8,14 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
+
 from app.main import app
 from app.store import session
 from app.store.models import Base, Cluster, MetricPoint
 from app.tools import registry
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.pool import StaticPool
 
 PATH = "/api/v1/skills/metric-rank"
 BODY = {"cluster": "cdp-fixture", "metric": "memstore_size_mb", "minutes": 60}
