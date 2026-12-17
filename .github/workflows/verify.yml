@@ -1,0 +1,56 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.9"
+      - run: uvx ruff@0.14.14 check app scripts tests migrations
+      - run: uvx ruff@0.14.14 format --check app scripts tests migrations
+      - run: uv sync --locked --python "${{ matrix.python }}" --extra release --extra documents --group test
+      - run: uv run --no-sync python -m unittest discover -s tests
+      - name: Standalone tool, storage and policy checks
+        run: |
+          for suite in tools tools_db router analysis_tools deep_tools extra_tools guard multi_turn auth splitter chat_store web_safety; do
+            uv run --no-sync python "tests/test_${suite}.py"
+          done
+      - run: uv run --no-sync python -m scripts.demo_evidence
+      - run: uv run --no-sync python -m scripts.test_mcp
+      - env:
+          OPS_DATABASE_URL: sqlite:///ci-verify.db
+        run: |
+          uv run --no-sync python -m scripts.migrate
+          uv run --no-sync python -m scripts.gen_mock_data --database ci-demo.db
+          uv run --no-sync python -m scripts.replay_harness --record ci-replay.json
+          uv run --no-sync python -m scripts.replay_harness --replay ci-replay.json
+          uv run --no-sync python -m scripts.replay_build
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
