@@ -4,6 +4,14 @@
 
 [快速运行](docs/getting-started.md) · [执行架构](docs/architecture.md) · [证据与上下文](docs/evidence.md) · [API 与 MCP](docs/interfaces.md) · [知识库发布](docs/retrieval.md) · [验证范围](docs/verification.md)
 
+## Agent Harness 架构
+
+[通用执行循环](backend/app/agent/loop.py)控制每轮能走多少步、何时重试和何时结束。任务入口为本轮指定一套[业务策略（TurnPolicy）](backend/app/agent/turn.py)，由它决定如何调用工具、裁剪结果和核验证据。
+
+[![Agent Harness 架构图。通用执行循环管理上下文预算、工具调度、重试与终止、执行轨迹，通过业务策略接口支持 CDP 集群诊断与离线构建诊断。](docs/assets/agent-harness.png)](docs/assets/agent-harness.png)
+
+[CDP 诊断策略](backend/app/agent/cdp.py)用于集群排障。图右侧的[构建诊断策略](backend/scripts/replay_build.py)仅用于离线回放，通过模拟构建状态和失败步骤验证同一套执行循环能否跨业务复用。
+
 ## 两个读数都是真的，为什么结论会错？
 
 问一个具体问题。**写块最慢的时候，DataNode 等待写入确认（ACK）用了多久？**
@@ -38,20 +46,7 @@ hdfs-DATANODE-12 | 写块平均耗时峰值 420 ms | 同刻 ACK 95 ms | 全窗 A
 
 ## 一轮诊断怎样执行
 
-```mermaid
-flowchart LR
-    A[对话或告警] --> B[身份与排查范围]
-    B --> C[执行循环]
-    C --> D[模型请求与预算]
-    D -->|工具请求| E[授权与参数检查]
-    E --> F[只读工具]
-    F -->|观测和引用| C
-    D -->|候选结论| G[核对可见证据]
-    G -->|限次重写| C
-    G -->|通过| H[结果和会话回放]
-    B -->|固定排名 Skill| F
-    F -->|固定排名结果| I[直接返回]
-```
+[一次对话的流程图](docs/architecture.md#一次对话的路径)展示了工具请求和候选结论分别经过哪些检查，以及哪些固定查询可以直接返回。
 
 | 设计问题 | 实现 | 可复现的检查 |
 | --- | --- | --- |
